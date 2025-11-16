@@ -1,0 +1,54 @@
+version: "3.8"
+
+services:
+  servidor1:
+    build: .
+    container_name: ubuntu_servidor1
+    hostname: servidor1
+    networks:
+      ansible_network:
+        ipv4_address: 172.20.0.11
+    restart: unless-stopped
+
+  servidor2:
+    build: .
+    container_name: ubuntu_servidor2
+    hostname: servidor2
+    networks:
+      ansible_network:
+        ipv4_address: 172.20.0.12
+    restart: unless-stopped
+
+  servidor3:
+    build: .
+    container_name: ubuntu_servidor3
+    hostname: servidor3
+    networks:
+      ansible_network:
+        ipv4_address: 172.20.0.13
+    restart: unless-stopped
+
+  servidor4:
+    build: .
+    container_name: ubuntu_servidor4
+    hostname: servidor4
+    networks:
+      ansible_network:
+        ipv4_address: 172.20.0.14
+    restart: unless-stopped
+
+  servidor5:
+    build: .
+    container_name: ubuntu_servidor5
+    hostname: servidor5
+    networks:
+      ansible_network:
+        ipv4_address: 172.20.0.15
+    restart: unless-stopped
+
+networks:
+  ansible_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

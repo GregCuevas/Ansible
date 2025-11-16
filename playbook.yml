@@ -1,0 +1,64 @@
+---
+- name: Configuración automatizada de servidores Ubuntu
+  hosts: servidores
+  become: yes
+  tasks:
+    - name: Actualizar cache de paquetes APT
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      register: apt_update
+
+    - name: Actualizar todos los paquetes del sistema
+      apt:
+        upgrade: dist
+        autoremove: yes
+        autoclean: yes
+      when: apt_update is succeeded
+
+    - name: Crear usuario itla
+      user:
+        name: itla
+        state: present
+        shell: /bin/bash
+        create_home: yes
+
+    - name: Crear carpeta app en el directorio home del usuario itla
+      file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: "0755"
+
+    - name: Crear archivo hola.txt en la carpeta app
+      copy:
+        dest: /home/itla/app/hola.txt
+        content: |
+          Hola desde {{ inventory_hostname }}!
+          Este archivo fue creado automáticamente con Ansible.
+          Fecha de creación: {{ ansible_date_time.iso8601 }}
+        owner: itla
+        group: itla
+        mode: "0644"
+
+    - name: Instalar cowsay
+      apt:
+        name: cowsay
+        state: present
+        update_cache: yes
+
+    - name: Instalar htop
+      apt:
+        name: htop
+        state: present
+        update_cache: yes
+
+    - name: Verificar instalación de cowsay
+      command: cowsay "Instalación completada en {{ inventory_hostname }}"
+      register: cowsay_output
+      changed_when: false
+
+    - name: Mostrar resultado de cowsay
+      debug:
+        var: cowsay_output.stdout_lines
